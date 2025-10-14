@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACCESO AL SISTEMA</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    
+    <header>
+        <h1>ACCESO AL SISTEMA - ENCOM</h1>
+    </header>
+
+    <div class="container">
+        <div class="left-panel">
+            <div class="face-container">
+                <div class="face-outline"></div>
+                <div class="eye-container">
+                    <canvas id="tronEye"></canvas>
+                </div>
+            </div>
+            <div id="welcomeMsg" class="welcome-msg"></div>
+        </div>
+        <div class="right-panel">
+            <div class="card">
+                <!-- Selector de modo -->
+                <div class="mode-selector">
+                    <button class="mode-btn active" data-mode="login">INICIAR SESIÓN</button>
+                    <button class="mode-btn" data-mode="register">REGISTRARSE</button>
+                </div>
+
+                <!-- Formulario de Inicio de Sesión -->
+                <form class="login-form active">
+                    <h2 class="card-title">VALIDACIÓN DE IDENTIDAD</h2>
+                    <div class="form-group">
+                        <label for="username">IDENTIFICADOR DE USUARIO:</label>
+                        <input type="text" id="username" placeholder="Ingrese su ID de usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">CLAVE DE ACCESO:</label>
+                        <input type="password" id="password" placeholder="Ingrese su contraseña" required>
+                    </div>
+                    <div class="recover-link hidden" id="recoverLink">
+                        <a href="#" id="recoverPassword">¿Olvidó su contraseña? Recuperar acceso</a>
+                    </div>
+                    <button type="submit" class="btn">VALIDAR IDENTIDAD</button>
+                </form>
+
+                <!-- Formulario de Registro -->
+                <form class="register-form">
+                    <h2 class="card-title">REGISTRO DE USUARIO</h2>
+                    <div class="form-group">
+                        <label for="regEmail">CORREO ELECTRÓNICO:</label>
+                        <input type="email" id="regEmail" placeholder="Ingrese su email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regUsername">NOMBRE DE USUARIO:</label>
+                        <input type="text" id="regUsername" placeholder="Elija un nombre de usuario" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regPassword">CLAVE DE ACCESO:</label>
+                        <input type="password" id="regPassword" placeholder="Cree una contraseña" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regConfirmPassword">CONFIRMAR CLAVE:</label>
+                        <input type="password" id="regConfirmPassword" placeholder="Repita la contraseña" required>
+                    </div>
+                    <button type="submit" class="btn">REGISTRARSE</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="expand-btn" id="expandBtn"></div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 ENCOM Systems | Sistema de Identificación Biométrica</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const expandBtn = document.getElementById('expandBtn');
+            const rightPanel = document.querySelector('.right-panel');
+            const leftPanel = document.querySelector('.left-panel');
+            const modeBtns = document.querySelectorAll('.mode-btn');
+            const loginForm = document.querySelector('.login-form');
+            const registerForm = document.querySelector('.register-form');
+            const recoverLink = document.getElementById('recoverLink');
+            const recoverPassword = document.getElementById('recoverPassword');
+
+            let loginAttempts = 0;
+            let currentTheme = 'blue'; // 'blue', 'orange', 'error', 'success'
+
+            // Función para cambiar tema
+            function setTheme(theme) {
+                document.body.classList.remove('orange-theme', 'error-theme', 'success-theme');
+                currentTheme = theme;
+                
+                if (theme !== 'blue') {
+                    document.body.classList.add(theme + '-theme');
+                }
+            }
+
+            // Función para restaurar tema después de efecto temporal
+            function restoreTheme() {
+                if (rightPanel.classList.contains('active')) {
+                    setTheme('orange');
+                } else {
+                    setTheme('blue');
+                }
+            }
+
+            // Cambiar entre modos de formulario
+            modeBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const mode = this.getAttribute('data-mode');
+                    
+                    // Actualizar botones activos
+                    modeBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar formulario correspondiente
+                    if (mode === 'login') {
+                        loginForm.classList.add('active');
+                        registerForm.classList.remove('active');
+                    } else {
+                        loginForm.classList.remove('active');
+                        registerForm.classList.add('active');
+                    }
+                });
+            });
+
+            // Iniciar Sesión
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                if(username && password) {
+                    // Simular validación (siempre falla la primera vez)
+                    loginAttempts++;
+                    
+                    if (loginAttempts === 1) {
+                        // Primer intento fallido
+                        setTheme('error');
+                        setTimeout(() => {
+                            restoreTheme();
+                        }, 1000);
+                        
+                        // Mostrar enlace de recuperación
+                        recoverLink.classList.remove('hidden');
+                    } else {
+                        // Segundo intento - éxito simulado
+                        alert(`IDENTIDAD VALIDADA\nBienvenido al sistema ENCOM, ${username}`);
+                        loginAttempts = 0;
+                        recoverLink.classList.add('hidden');
+                    }
+                } else {
+                    // Campos vacíos
+                    setTheme('error');
+                    setTimeout(() => {
+                        restoreTheme();
+                    }, 1000);
+                }
+            });
+
+            // Registrarse
+            registerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const email = document.getElementById('regEmail').value;
+                const username = document.getElementById('regUsername').value;
+                const password = document.getElementById('regPassword').value;
+                const confirmPassword = document.getElementById('regConfirmPassword').value;
+                
+                if(email && username && password && confirmPassword) {
+                    if (password === confirmPassword) {
+                        // Registro exitoso
+                        setTheme('success');
+                        setTimeout(() => {
+                            restoreTheme();
+                        }, 1000);
+                        
+                        // Simular registro exitoso
+                        setTimeout(() => {
+                            alert(`USUARIO REGISTRADO\nBienvenido ${username}, su cuenta ha sido creada exitosamente`);
+                            // Cambiar a modo login
+                            modeBtns[0].click();
+                            // Limpiar formulario
+                            registerForm.reset();
+                        }, 1000);
+                    } else {
+                        // Contraseñas no coinciden
+                        setTheme('error');
+                        setTimeout(() => {
+                            restoreTheme();
+                        }, 1000);
+                        alert('ERROR: Las contraseñas no coinciden');
+                    }
+                } else {
+                    // Campos vacíos
+                    setTheme('error');
+                    setTimeout(() => {
+                        restoreTheme();
+                    }, 1000);
+                }
+            });
+
+            // Recuperar contraseña
+            recoverPassword.addEventListener('click', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('username').value;
+                if (username) {
+                    alert(`INSTRUCCIONES ENVIADAS\nSe han enviado las instrucciones de recuperación a la cuenta asociada a ${username}`);
+                } else {
+                    alert('Por favor ingrese su nombre de usuario primero');
+                }
+            });
+
+            // Mensaje de bienvenida con efecto máquina de escribir
+            const welcomeMsg = document.getElementById('welcomeMsg');
+            const welcomeText = 'Bienvenido al sistema de identificación ENCOM';
+            let welcomeIndex = 0;
+
+            function typeWelcome() {
+                if (welcomeIndex <= welcomeText.length) {
+                    welcomeMsg.textContent = welcomeText.slice(0, welcomeIndex);
+                    welcomeIndex++;
+                    setTimeout(typeWelcome, 45);
+                }
+            }
+            typeWelcome();
+
+            // Ocultar mensaje cuando se expande el panel
+            expandBtn.addEventListener('click', function() {
+                setTimeout(() => {
+                    if (rightPanel.classList.contains('active')) {
+                        welcomeMsg.style.opacity = '0';
+                    } else {
+                        welcomeMsg.style.opacity = '1';
+                    }
+                }, 400);
+            });
+
+            // Expandir panel de validación y cambiar tema
+            expandBtn.addEventListener('click', function() {
+                const isExpanding = !rightPanel.classList.contains('active');
+                
+                rightPanel.classList.toggle('active');
+                leftPanel.classList.toggle('shifted');
+                expandBtn.classList.toggle('expanded');
+                
+                // Cambiar tema según estado del panel
+                if (isExpanding) {
+                    setTheme('orange');
+                } else {
+                    setTheme('blue');
+                }
+            });
+
+            console.log('Sistema de autenticación ENCOM inicializado.');
+        });
+    </script>
+</body>
+</html>
